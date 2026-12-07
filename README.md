@@ -47,6 +47,13 @@ Fee scenarios (common period, CAGR): Go Global 6.7/6.2/5.1%,
 InterBalance 4.9/4.3/3.3%, Rational 6.3/5.8/4.7%,
 Impulse return-w 10bp 17.7/17.1/15.9% at 0.5/1/2% annual fee.
 
+Impulse tax breakeven (approximation: gains realized and taxed annually):
+above a 29% tax rate its after-tax CAGR falls below SPY's 13.0% pre-tax
+CAGR. If SPY is taxed at sale, the threshold is 35% at a 15% SPY tax
+rate and 39% at 23.8%. A 1%/2% annual manager fee lowers the threshold
+to 24%/18%. Risk-adjusted, Impulse is already worse at zero tax:
+Sharpe 0.77 vs SPY 0.79.
+
 ## Results — max period each
 
 | Strategy | Period | CAGR | Vol | Sharpe | MaxDD | Worst year |
