@@ -7,7 +7,10 @@ as far as public data allows. Plan and limitations: [plan.md](plan.md).
 - **Impulse** = rule replica: weekly rebalance into top 25 S&P 500 names
   by prior 30-trading-day return, equal-weight and return-weighted,
   trading costs 0/10/50 bp. Universe is **current constituents —
-  survivorship bias flatters results**, especially pre-2015.
+  survivorship bias flatters results**, especially pre-2015. It is
+  momentum, but not the classic Jegadeesh & Titman (1993) 3–12-month
+  winners/losers form (Levy, 1967, described relative strength earlier):
+  Impulse's 30-day weekly rule sits in short-horizon reversal territory.
 - **Other three** = static allocation proxies with ETFs at today's
   disclosed allocation, monthly rebalanced. **Proxy ≠ manager**: no
   active rotation or stock picking.
@@ -58,7 +61,10 @@ Impulse return-w 10bp 17.7/17.1/15.9% at 0.5/1/2% annual fee.
 
 ## Read
 
-- Impulse momentum worked in 2014–2026 even after 10bp costs, but with
+- Impulse is short-horizon momentum (30 trading days, weekly), unlike
+  classic Jegadeesh & Titman (1993) 3–12-month momentum and Levy's
+  (1967) relative strength; short horizons carry reversal risk.
+  It worked in 2014–2026 even after 10bp costs, but with
   −41% drawdown, −34% in 2022, 21× turnover, and survivorship-flattered
   universe. Over 2000–2026 CAGR falls to ~11% with −68…−75% drawdown.
   It is not "moderately aggressive".
