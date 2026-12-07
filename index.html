@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бэктест четырёх инвестиционных стратегий</title>
+<meta name="description" content="Описание стратегий Go Global, Impulse S&P 500, InterBalance и Rational Diversification, методика бэктеста и результаты.">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#17202a;--muted:#5d6d7e;--line:#d5dbdb;--accent:#145a8a;--card:#f6f8fa}
+@media(prefers-color-scheme:dark){:root{--bg:#111820;--fg:#e8eef4;--muted:#a7b4c2;--line:#334155;--accent:#6db9e8;--card:#18222d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:auto;padding:32px 20px 64px}h1{font-size:2rem;line-height:1.2}h2{margin-top:2.2rem}h3{margin-bottom:.3rem}
+a{color:var(--accent)}.lead{font-size:1.08rem}.muted{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px}code{background:var(--card);padding:2px 6px;border-radius:5px}.warn{border-left:4px solid #c47f17}
+</style>
+</head>
+<body><main>
+<h1>Бэктест четырёх инвестиционных стратегий</h1>
+<p class="lead">Go Global, Impulse S&amp;P 500, InterBalance и Rational Diversification: что заявлено в материалах стратегий, как мы это проверили на публичных данных и какой получился результат.</p>
+<p><a href="scripts/backtest.py">Скрипт бэктеста</a> · <a href="plan.md">План и методика</a> · <a href="results/metrics.csv">Все метрики в CSV</a> · <a href="README.md">README на английском</a></p>
+
+<h2>Короткий вывод</h2>
+<div class="card">
+<p><strong>Impulse</strong> в 2014–2026 годах показал высокую доходность даже после торговых издержек 10 б.п., но с максимальной просадкой −41,1%, оборотом около 21× в год и завышением результата из-за использования текущего состава S&amp;P 500. На периоде с 2000 года просадка достигала −75,2%. Это не «умеренно агрессивная» стратегия.</p>
+<p>Три аллокационных прокси на общем периоде отстали от портфеля 60/40 по CAGR. <strong>Go Global</strong> дал лучший Sharpe среди них, <strong>InterBalance</strong> оказался самым спокойным, но его валовая доходность невелика после комиссий, налогов и инфляции.</p>
+</div>
+
+<h2>Стратегии</h2>
+<section class="card"><h3>Go Global</h3>
+<p>Глобальная активная стратегия с целью выше 8% годовых. Текущая раскрытая аллокация: акции 47% (внутри акций США 64%, Китай 17%, Европа 15%, Латинская Америка 4%), сырьё 11%, криптоактивы 2%, кеш и средне/краткосрочные облигации 29%, длинные облигации 11%.</p></section>
+
+<section class="card"><h3>Impulse S&amp;P 500</h3>
+<p>Моментум-стратегия с целью 15–20% годовых. Каждую неделю отбираются акции S&amp;P 500, вошедшие за последние 30 торговых дней в верхние 5% по росту. Вес зависит от силы роста, но точная формула в материале не раскрыта.</p></section>
+
+<section class="card"><h3>InterBalance</h3>
+<p>Сбалансированная международная стратегия с целью 6–8% годовых до налогов и комиссий. Текущая аллокация: акции 37%, облигации 55%, альтернативные активы 5%, кеш 3%.</p></section>
+
+<section class="card"><h3>Rational Diversification</h3>
+<p>Активная ротация между странами, секторами и стилями. Текущая аллокация по классам активов: акции 61%, кеш 32%, облигации 4%, сырьё 3%. Целевая доходность в материале не указана.</p></section>
+
+<h2>Как тестировали</h2>
+<ul>
+<li><strong>Impulse</strong> воспроизведён по правилу: в конце недели выбираются 25 акций S&amp;P 500 с лучшей доходностью за предыдущие 30 торговых дней, портфель держится следующую неделю. Проверены равные веса и веса, пропорциональные доходности; торговые издержки 0, 10 и 50 базисных пунктов.</li>
+<li><strong>Go Global, InterBalance и Rational Diversification</strong> проверены как статические ETF-прокси по текущей раскрытой аллокации с ежемесячной ребалансировкой. Это проверка конструкции аллокации, а не мастерства управляющего: активной ротации и выбора бумаг в прокси нет.</li>
+<li>Данные — дневные скорректированные цены Yahoo Finance, дивиденды реинвестируются.</li>
+<li>Бенчмарки: SPY, ACWI и портфель 60/40 SPY/BND.</li>
+<li>Комиссии управляющего не раскрыты, поэтому отдельно посчитаны гипотетические сценарии 0,5%, 1% и 2% в год. Налоги не моделировались.</li>
+</ul>
+<p>Запуск: <code>python3 scripts/backtest.py</code>. Скрипт кэширует цены в <code>data/</code>.</p>
+
+<h2>Результат на общем периоде</h2>
+<p class="muted">18 сентября 2014 — 4 декабря 2026. CAGR — среднегодовая доходность, Vol — волатильность, MaxDD — максимальная просадка.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Стратегия</th><th>CAGR</th><th>Vol</th><th>Sharpe</th><th>MaxDD</th><th>Худший год</th><th>2022</th></tr></thead>
+<tbody>
+<tr><td>Impulse, веса по доходности, издержки 0 б.п.</td><td>23,4%</td><td>26,3%</td><td>0,93</td><td>−37,6%</td><td>−30,3%</td><td>−30,3%</td></tr>
+<tr><td>Impulse, веса по доходности, 10 б.п.</td><td>18,3%</td><td>26,3%</td><td>0,77</td><td>−41,1%</td><td>−33,6%</td><td>−33,6%</td></tr>
+<tr><td>Impulse, равные веса, 10 б.п.</td><td>16,8%</td><td>23,1%</td><td>0,79</td><td>−35,0%</td><td>−26,3%</td><td>−26,3%</td></tr>
+<tr><td>Impulse, веса по доходности, 50 б.п.</td><td>−0,3%</td><td>26,4%</td><td>0,12</td><td>−67,6%</td><td>−45,1%</td><td>−45,1%</td></tr>
+<tr><td>Go Global, прокси</td><td>7,3%</td><td>9,2%</td><td>0,81</td><td>−18,8%</td><td>−12,9%</td><td>−12,9%</td></tr>
+<tr><td>Rational Diversification, прокси</td><td>6,9%</td><td>10,6%</td><td>0,68</td><td>−22,8%</td><td>−8,9%</td><td>−8,9%</td></tr>
+<tr><td>InterBalance, прокси</td><td>5,4%</td><td>7,4%</td><td>0,75</td><td>−19,2%</td><td>−13,8%</td><td>−13,8%</td></tr>
+<tr><td>Бенчмарк SPY</td><td>13,0%</td><td>17,5%</td><td>0,79</td><td>−33,7%</td><td>−18,2%</td><td>−18,2%</td></tr>
+<tr><td>Бенчмарк ACWI</td><td>9,9%</td><td>16,9%</td><td>0,64</td><td>−33,5%</td><td>−18,4%</td><td>−18,4%</td></tr>
+<tr><td>Бенчмарк 60/40 SPY/BND</td><td>8,7%</td><td>10,8%</td><td>0,82</td><td>−21,7%</td><td>−15,9%</td><td>−15,9%</td></tr>
+</tbody></table></div>
+
+<p>Оборот Impulse — около 21× в год в одну сторону. Издержки 10 б.п. съедают примерно 4–5% в год, а 50 б.п. полностью убивают стратегию. Налоги на еженедельный оборот не учтены и уменьшили бы результат ещё сильнее.</p>
+<p>Гипотетические комиссии 0,5% / 1% / 2% в год дают CAGR: Go Global 6,7% / 6,2% / 5,1%; InterBalance 4,9% / 4,3% / 3,3%; Rational Diversification 6,3% / 5,8% / 4,7%; Impulse с издержками 10 б.п. — 17,7% / 17,1% / 15,9%.</p>
+
+<img src="charts/growth_common.png" alt="Рост одного доллара на общем периоде">
+
+<h2>Результат на максимальном доступном периоде</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Стратегия</th><th>Период</th><th>CAGR</th><th>Vol</th><th>Sharpe</th><th>MaxDD</th><th>Худший год</th></tr></thead>
+<tbody>
+<tr><td>Impulse, веса по доходности, 10 б.п.</td><td>2000-02 — 2026-12</td><td>10,9%</td><td>29,3%</td><td>0,50</td><td>−75,2%</td><td>−65,4%</td></tr>
+<tr><td>Impulse, равные веса, 10 б.п.</td><td>2000-02 — 2026-12</td><td>11,6%</td><td>25,6%</td><td>0,56</td><td>−68,0%</td><td>−54,8%</td></tr>
+<tr><td>Go Global, прокси</td><td>2014-09 — 2026-12</td><td>7,3%</td><td>9,2%</td><td>0,81</td><td>−18,8%</td><td>−12,9%</td></tr>
+<tr><td>InterBalance, прокси</td><td>2008-03 — 2026-12</td><td>5,2%</td><td>8,1%</td><td>0,67</td><td>−24,6%</td><td>−13,8%</td></tr>
+<tr><td>Rational Diversification, прокси</td><td>2007-05 — 2026-12</td><td>5,6%</td><td>12,8%</td><td>0,48</td><td>−40,6%</td><td>−27,6%</td></tr>
+<tr><td>Бенчмарк SPY</td><td>2000-01 — 2026-12</td><td>8,1%</td><td>19,3%</td><td>0,50</td><td>−55,2%</td><td>−36,8%</td></tr>
+<tr><td>Бенчмарк 60/40</td><td>2007-04 — 2026-12</td><td>7,7%</td><td>11,8%</td><td>0,69</td><td>−35,7%</td><td>−21,4%</td></tr>
+</tbody></table></div>
+
+<h2>Ограничения</h2>
+<div class="card warn"><ul>
+<li>Для Impulse использован текущий состав S&amp;P 500. Компании, покинувшие индекс, отсутствуют, а нынешние участники включены до включения в индекс. Это survivorship bias, завышающий результат, особенно на длинной истории.</li>
+<li>Точная формула весов Impulse, правило кеша и момент исполнения не раскрыты; реплика близкая, но не точная.</li>
+<li>Прокси остальных стратегий замораживают сегодняшнюю аллокацию на всей истории. Управляющие её меняют, поэтому прокси не равен управляющему.</li>
+<li>История ограничена датами появления ETF и ряда BTC-USD.</li>
+<li>Комиссии управляющего неизвестны; сценарии комиссий гипотетические. Налоги и проскальзывание сверх заданных базисных пунктов не учтены.</li>
+<li>Прошлая доходность аллокации не доказывает мастерство управляющего и не гарантирует будущий результат.</li>
+</ul></div>
+
+<h2>Материалы</h2>
+<ul>
+<li><a href="scripts/backtest.py">scripts/backtest.py</a> — код бэктеста.</li>
+<li><a href="plan.md">plan.md</a> — гипотезы, данные, методика и ограничения.</li>
+<li><a href="results/metrics.csv">results/metrics.csv</a> — полные метрики.</li>
+<li><a href="charts/growth_common.png">charts/growth_common.png</a> — график роста на общем периоде.</li>
+</ul>
+</main></body></html>
