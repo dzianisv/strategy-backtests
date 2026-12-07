@@ -17,7 +17,7 @@ as far as public data allows. Plan and limitations: [plan.md](plan.md).
 Run: `python3 scripts/backtest.py` (caches prices in `data/`, gitignored).
 Full metrics: [results/metrics.csv](results/metrics.csv).
 
-![Growth of $1, common period](charts/growth_common.png)
+![Growth of $1M, common period](charts/growth_1m.png)
 
 ## Results — common period 2014-09-18..2026-12-04
 

@@ -257,21 +257,35 @@ def main():
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
     df.to_csv(os.path.join(ROOT, "results", "metrics.csv"), index=False)
 
-    # chart: growth of $1, common period, log scale
-    plt.figure(figsize=(11, 6))
-    for h in headline:
-        r = series[h].loc[common_start:common_end]
-        eq = (1 + r).cumprod()
-        plt.plot(eq.index, eq.values, label=h, lw=1.4)
+    # chart: growth of $1M, common period, 4 strategies + SPY, log scale
+    chart_series = [
+        ("Impulse return-w 10bp", "Impulse (10 б.п.)"),
+        ("Go Global proxy", "Go Global (прокси)"),
+        ("Rational Diversification proxy", "Rational (прокси)"),
+        ("InterBalance proxy", "InterBalance (прокси)"),
+        ("Benchmark SPY", "S&P 500 (SPY)"),
+    ]
+    plt.figure(figsize=(10, 5.6))
+    for key, label in chart_series:
+        r = series[key].loc[common_start:common_end]
+        eq = (1 + r).cumprod() * 1_000_000
+        # prepend the $1M starting point one day before first return
+        start_point = pd.Series([1_000_000.0],
+                                index=[eq.index[0] - pd.Timedelta(days=1)])
+        eq = pd.concat([start_point, eq])
+        plt.plot(eq.index, eq.values, label=label, lw=1.8)
+        plt.annotate(f"${eq.iloc[-1] / 1e6:.2f}M",
+                     (eq.index[-1], eq.iloc[-1]),
+                     textcoords="offset points", xytext=(6, 0),
+                     va="center", fontsize=10, fontweight="bold")
     plt.yscale("log")
-    plt.ylabel("Growth of $1 (log)")
-    plt.title(f"Strategy proxies vs benchmarks, {common_start.date()}..{common_end.date()}\n"
-              "Impulse = rule replica (survivorship bias); others = static allocation proxies")
-    plt.legend(fontsize=8, loc="upper left")
+    plt.ylabel("$ (лог. шкала)")
+    plt.title(f"$1M с {common_start.date()} по {common_end.date()}")
+    plt.legend(fontsize=9, loc="upper left")
     plt.grid(True, which="both", alpha=0.3)
     plt.tight_layout()
-    chart = os.path.join(ROOT, "charts", "growth_common.png")
-    plt.savefig(chart, dpi=150)
+    chart = os.path.join(ROOT, "charts", "growth_1m.png")
+    plt.savefig(chart, dpi=150, bbox_inches="tight")
     print("chart:", chart)
 
     pd.set_option("display.width", 250)
