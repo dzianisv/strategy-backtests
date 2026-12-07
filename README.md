@@ -21,18 +21,20 @@ Full metrics: [results/metrics.csv](results/metrics.csv).
 
 ## Results — common period 2014-09-18..2026-12-04
 
-| Strategy | CAGR | Vol | Sharpe | MaxDD | Worst year | 2022 |
-|---|---:|---:|---:|---:|---:|---:|
-| Impulse return-w, 0bp costs | 23.4% | 26.3% | 0.93 | −37.6% | −30.3% (2022) | −30.3% |
-| Impulse return-w, 10bp | 18.3% | 26.3% | 0.77 | −41.1% | −33.6% (2022) | −33.6% |
-| Impulse equal-w, 10bp | 16.8% | 23.1% | 0.79 | −35.0% | −26.3% (2022) | −26.3% |
-| Impulse return-w, 50bp | −0.3% | 26.4% | 0.12 | −67.6% | −45.1% (2022) | −45.1% |
-| Go Global proxy | 7.3% | 9.2% | 0.81 | −18.8% | −12.9% (2022) | −12.9% |
-| Rational Diversification proxy | 6.9% | 10.6% | 0.68 | −22.8% | −8.9% (2022) | −8.9% |
-| InterBalance proxy | 5.4% | 7.4% | 0.75 | −19.2% | −13.8% (2022) | −13.8% |
-| Benchmark SPY | 13.0% | 17.5% | 0.79 | −33.7% | −18.2% (2022) | −18.2% |
-| Benchmark ACWI | 9.9% | 16.9% | 0.64 | −33.5% | −18.4% (2022) | −18.4% |
-| Benchmark 60/40 SPY/BND | 8.7% | 10.8% | 0.82 | −21.7% | −15.9% (2022) | −15.9% |
+| Strategy | CAGR | Vol | Sharpe | MaxDD | Worst year | 2022 | Beta vs SPY | Alpha/yr | R² |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Impulse return-w, 0bp costs | 23.4% | 26.3% | 0.93 | −37.6% | −30.3% (2022) | −30.3% | 0.97 | +11.0% | 0.42 |
+| Impulse return-w, 10bp | 18.3% | 26.3% | 0.77 | −41.1% | −33.6% (2022) | −33.6% | 0.97 | +6.8% | 0.42 |
+| Impulse equal-w, 10bp | 16.8% | 23.1% | 0.79 | −35.0% | −26.3% (2022) | −26.3% | 0.94 | +5.0% | 0.52 |
+| Impulse return-w, 50bp | −0.3% | 26.4% | 0.12 | −67.6% | −45.1% (2022) | −45.1% | 0.97 | -10.3% | 0.42 |
+| Go Global proxy | 7.3% | 9.2% | 0.81 | −18.8% | −12.9% (2022) | −12.9% | 0.46 | +0.0% | 0.78 |
+| Rational Diversification proxy | 6.9% | 10.6% | 0.68 | −22.8% | −8.9% (2022) | −8.9% | 0.57 | -1.5% | 0.91 |
+| InterBalance proxy | 5.4% | 7.4% | 0.75 | −19.2% | −13.8% (2022) | −13.8% | 0.36 | -0.7% | 0.74 |
+| Benchmark SPY | 13.0% | 17.5% | 0.79 | −33.7% | −18.2% (2022) | −18.2% | 1.00 | 0.0% | 1.00 |
+| Benchmark ACWI | 9.9% | 16.9% | 0.64 | −33.5% | −18.4% (2022) | −18.4% | 0.94 | -2.2% | 0.95 |
+| Benchmark 60/40 SPY/BND | 8.7% | 10.8% | 0.82 | −21.7% | −15.9% (2022) | −15.9% | 0.61 | -0.2% | 0.96 |
+
+Beta/alpha: OLS regression of daily excess returns on SPY, risk-free rate = BIL daily return; alpha annualized arithmetically (daily intercept × 252). Impulse alpha is flattered by survivorship bias.
 
 Impulse one-way turnover ≈ 21×/year. At 10bp per trade, cost drag
 ≈ 4–5%/yr; at 50bp the strategy is dead. Taxes on weekly turnover

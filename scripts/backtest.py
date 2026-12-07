@@ -111,6 +111,23 @@ def apply_fee(ret, fee):
     return (1 + ret) * (1 - fee) ** (1 / 252) - 1
 
 
+def alpha_beta(ret, bench, rf):
+    """OLS on daily excess returns vs SPY; rf = BIL daily return.
+
+    alpha_ann is arithmetic: daily intercept x 252.
+    """
+    df = pd.concat([ret.rename("y"), bench.rename("x"), rf.rename("rf")],
+                   axis=1).dropna()
+    if len(df) < 252:
+        return {"beta_spy": np.nan, "alpha_ann_spy": np.nan, "r2_spy": np.nan}
+    y = df["y"] - df["rf"]
+    x = df["x"] - df["rf"]
+    beta = y.cov(x) / x.var()
+    alpha_daily = y.mean() - beta * x.mean()
+    return {"beta_spy": beta, "alpha_ann_spy": alpha_daily * 252,
+            "r2_spy": y.corr(x) ** 2}
+
+
 def portfolio_returns(prices, weights, freq="ME"):
     """Monthly rebalance to weights, drift intra-period. prices: DataFrame."""
     px = prices.dropna()
@@ -239,6 +256,9 @@ def main():
     common_end = min(series[h].index[-1] for h in headline)
     print(f"common period: {common_start.date()}..{common_end.date()}")
 
+    # beta/alpha vs SPY, daily excess returns, risk-free = BIL
+    rf = etf_px["BIL"].pct_change()
+    bench = series["Benchmark SPY"]
     rows = []
     for name, r in series.items():
         for period, rr in [("common", r.loc[common_start:common_end]),
@@ -246,13 +266,16 @@ def main():
             m = metrics(rr)
             if m:
                 rows.append({"strategy": name, "period": period,
-                             "turnover_ann": turn.get(name, np.nan), **m})
+                             "turnover_ann": turn.get(name, np.nan), **m,
+                             **alpha_beta(rr, bench, rf)})
             for fee in [0.005, 0.01, 0.02]:
                 if period == "common" and name in headline:
-                    m = metrics(apply_fee(rr, fee))
+                    fr = apply_fee(rr, fee)
+                    m = metrics(fr)
                     rows.append({"strategy": f"{name} fee {fee:.1%}",
                                  "period": period,
-                                 "turnover_ann": turn.get(name, np.nan), **m})
+                                 "turnover_ann": turn.get(name, np.nan), **m,
+                                 **alpha_beta(fr, bench, rf)})
     df = pd.DataFrame(rows)
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
     df.to_csv(os.path.join(ROOT, "results", "metrics.csv"), index=False)
@@ -294,8 +317,12 @@ def main():
         show[c] = (show[c] * 100).round(1)
     show["sharpe"] = show["sharpe"].round(2)
     show["turnover_ann"] = show["turnover_ann"].round(1)
+    show["alpha_ann_spy"] = (show["alpha_ann_spy"] * 100).round(1)
+    show["beta_spy"] = show["beta_spy"].round(2)
+    show["r2_spy"] = show["r2_spy"].round(2)
     print(show[["strategy", "start", "end", "cagr", "vol", "sharpe", "maxdd",
-                "worst_year", "worst_year_label", "ret_2022", "turnover_ann"]]
+                "worst_year", "worst_year_label", "ret_2022", "turnover_ann",
+                "beta_spy", "alpha_ann_spy", "r2_spy"]]
           .to_string(index=False))
     print("\nMAX PERIOD")
     show = df[df.period == "max"].copy()

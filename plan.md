@@ -50,7 +50,8 @@ allocation have done", not "what did the manager do".
 - Taxes ignored (stated, not modelled): jurisdiction-dependent; Impulse
   weekly turnover would create large short-term tax drag in many regimes.
 - Metrics: CAGR, volatility, Sharpe (rf=0), max drawdown, worst calendar
-  year, 2022 return. Common period (all series available) and each
+  year, 2022 return, beta/alpha/R² vs SPY (OLS on daily excess returns,
+  risk-free = BIL; alpha annualized arithmetically, daily intercept × 252). Common period (all series available) and each
   strategy's max period.
 
 ## Limitations
